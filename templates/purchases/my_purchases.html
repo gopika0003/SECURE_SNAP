@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}My Purchases | SecureSnap{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">My Purchases</h1>
+
+{% if purchases %}
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for purchase in purchases %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <img src="{% url 'image_preview' purchase.image.pk %}"
+               class="card-img-top"
+               alt="{{ purchase.image.title }}"
+               style="height:180px; object-fit:cover;">
+          <div class="card-body">
+            <h5 class="card-title">{{ purchase.image.title }}</h5>
+            <p class="text-muted small">
+              Purchased {{ purchase.purchased_at|date:"M d, Y" }}
+            </p>
+          </div>
+          <div class="card-footer">
+            <a href="{% url 'download_image' purchase.image.pk %}"
+               class="btn btn-sm btn-success w-100">
+              ⬇ Download
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="mt-4">
+    <a href="{% url 'image_list' %}" class="text-secondary small">&larr; Back to Browse</a>
+  </div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <p class="fs-5">You haven't purchased any images yet.</p>
+    <a href="{% url 'image_list' %}" class="btn btn-dark">Browse Images</a>
+  </div>
+{% endif %}
+{% endblock %}

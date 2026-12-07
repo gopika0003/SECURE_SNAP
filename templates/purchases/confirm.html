@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Purchase | SecureSnap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4 text-center">
+        <h2 class="mb-3">Confirm Purchase</h2>
+        <img src="{% url 'image_preview' image.pk %}"
+             class="img-fluid rounded mb-3"
+             alt="{{ image.title }}"
+             style="max-height:200px;">
+        <h5>{{ image.title }}</h5>
+        <p class="fs-4 text-success fw-bold">${{ image.price }}</p>
+        <p class="text-muted small">
+          Once purchased, you can download this image anytime from My Purchases.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-dark btn-lg me-2">
+            ✅ Confirm Purchase
+          </button>
+          <a href="{% url 'image_detail' image.pk %}"
+             class="btn btn-outline-secondary btn-lg">
+            Cancel
+          </a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

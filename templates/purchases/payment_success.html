@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Payment Successful | SecureSnap{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h2 class="text-success mb-3">Payment Verified Successfully ✓</h2>
+  <p class="text-muted mb-4">Your images have been added to your purchase history.</p>
+  <a href="{% url 'my_purchases' %}" class="btn btn-dark btn-lg me-2">View Purchase History</a>
+  <a href="{% url 'image_list' %}" class="btn btn-outline-dark btn-lg">Continue Browsing</a>
+</div>
+{% endblock %}

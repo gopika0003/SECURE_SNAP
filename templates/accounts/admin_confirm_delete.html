@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ target.username }} | Admin{% endblock %}
+{% block content %}
+
+<a href="{% url 'admin_dashboard' %}" class="activity-meta">&larr; Back to dashboard</a>
+
+<div class="row justify-content-center mt-3">
+  <div class="col-lg-7">
+    <div class="danger-panel">
+      <h3>Delete “{{ target.username }}” permanently?</h3>
+
+      <p class="mb-3">This cannot be undone. Deleting this account will:</p>
+      <ul class="mb-4">
+        <li>remove the account and end every session it has open</li>
+        <li>delete its cart and its purchase records</li>
+        <li><strong>keep</strong> its {{ target.activities.count }} activity record{{ target.activities.count|pluralize }},
+            so the audit trail survives the account</li>
+      </ul>
+
+      <p class="activity-meta mb-3">
+        Deletion is irreversible, so it asks for your own password as well as your
+        session. A session left open on an unattended machine is not enough on its own.
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="admin-password">Confirm with your admin password</label>
+          <input type="password" name="password" id="admin-password" class="form-control"
+                 autocomplete="current-password" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-danger">Delete this account</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

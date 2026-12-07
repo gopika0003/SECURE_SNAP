@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | SecureSnap{% endblock %}
+{% block content %}
+
+<div class="admin-banner">
+  <h2>🛡️ Admin Dashboard</h2>
+  <p>Customer accounts and the security events recorded against them.</p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="value">{{ stats.total_users }}</div>
+    <div class="label">Users</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ stats.active_users }}</div>
+    <div class="label">Active</div>
+  </div>
+  <div class="stat {% if stats.blocked_users %}is-alert{% else %}is-muted{% endif %}">
+    <div class="value">{{ stats.blocked_users }}</div>
+    <div class="label">Blocked</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ stats.logins_today }}</div>
+    <div class="label">Logins today</div>
+  </div>
+  <div class="stat {% if stats.failed_today %}is-alert{% else %}is-muted{% endif %}">
+    <div class="value">{{ stats.failed_today }}</div>
+    <div class="label">Failed logins today</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ stats.downloads_today }}</div>
+    <div class="label">Downloads today</div>
+  </div>
+  <div class="stat {% if stats.denied_today %}is-alert{% else %}is-muted{% endif %}">
+    <div class="value">{{ stats.denied_today }}</div>
+    <div class="label">Downloads denied</div>
+  </div>
+  <div class="stat is-muted">
+    <div class="value">{{ stats.total_activity }}</div>
+    <div class="label">Events on record</div>
+  </div>
+</div>
+
+<div class="section-title">Users</div>
+<div class="table-panel mb-4">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Username</th><th>Email</th><th>Joined</th><th>Events</th><th>Status</th><th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr {% if not u.is_active %}class="table-danger"{% endif %}>
+        <td><a href="{% url 'admin_user_detail' u.id %}" class="fw-semibold">{{ u.username }}</a></td>
+        <td class="activity-meta">{{ u.email|default:"—" }}</td>
+        <td class="activity-when">{{ u.date_joined|date:"d M Y" }}</td>
+        <td>{{ u.activity_count }}</td>
+        <td>
+          {% if u.is_active %}
+            <span class="badge bg-success">Active</span>
+          {% else %}
+            <span class="badge bg-danger">Blocked</span>
+          {% endif %}
+        </td>
+        <td class="text-end">
+          <form method="post" action="{% url 'admin_toggle_block' u.id %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-sm {% if u.is_active %}btn-warning{% else %}btn-success{% endif %}">
+              {% if u.is_active %}Block{% else %}Unblock{% endif %}
+            </button>
+          </form>
+          <a href="{% url 'admin_delete_user' u.id %}" class="btn btn-sm btn-danger">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-state">No customer accounts yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="section-title">Activity Log</div>
+
+    <form method="get" class="filter-bar">
+      <select name="action" class="form-select form-select-sm">
+        <option value="">All actions</option>
+        {% for value, label in action_choices %}
+          <option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="u" value="{{ user_filter }}" class="form-control form-control-sm"
+             placeholder="Filter by username">
+      <button class="btn btn-sm btn-dark">Filter</button>
+      {% if action_filter or user_filter %}
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="table-panel">
+      <table class="table table-hover activity-table mb-0">
+        <thead>
+          <tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          {% for a in activity_page %}
+          <tr>
+            <td class="activity-when">
+              {{ a.timestamp|date:"d M, H:i" }}
+              <div class="activity-meta">{{ a.timestamp|timesince }} ago</div>
+            </td>
+            <td>
+              {% if a.user_id %}
+                <a href="{% url 'admin_user_detail' a.user_id %}">{{ a.display_name }}</a>
+              {% else %}
+                <span class="deleted-account">{{ a.display_name }}</span>
+                {% if a.account_deleted %}<div class="activity-meta">account deleted</div>{% endif %}
+              {% endif %}
+            </td>
+            <td>
+              <span class="action-tag {% if a.is_suspicious %}is-alert{% endif %}">
+                {{ a.get_action_display }}
+              </span>
+            </td>
+            <td>
+              {% if a.detail %}<div>{{ a.detail }}</div>{% endif %}
+              <div class="activity-meta">
+                IP {{ a.ip_address|default:"unknown" }}
+                {% if a.user_agent %}
+                  &middot; <span class="activity-agent" title="{{ a.user_agent }}">{{ a.user_agent }}</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="empty-state">No activity matches this filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'includes/pagination.html' with page=activity_page %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="section-title">Recent Admin Actions</div>
+    <div class="table-panel">
+      <table class="table table-hover mb-0">
+        <tbody>
+          {% for entry in admin_log %}
+          <tr>
+            <td>
+              <span class="action-tag {% if entry.is_alert %}is-alert{% else %}is-strong{% endif %}">
+                {{ entry.get_action_display }}
+              </span>
+              <div class="activity-meta mt-1">
+                {{ entry.actor_username|default:"unknown" }}
+                {% if entry.target_username and entry.target_username != entry.actor_username %}
+                  &rarr; {{ entry.target_username }}
+                {% endif %}
+              </div>
+              {% if entry.detail %}<div class="activity-meta">{{ entry.detail }}</div>{% endif %}
+              <div class="activity-meta">{{ entry.timestamp|date:"d M, H:i" }} &middot; {{ entry.ip_address|default:"unknown" }}</div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td class="empty-state">No admin actions recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <a href="{% url 'admin_audit_log' %}" class="btn btn-sm btn-outline-dark mt-3 w-100">View full audit log</a>
+  </div>
+</div>
+
+{% endblock %}

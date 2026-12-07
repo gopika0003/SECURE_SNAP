@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log | Admin{% endblock %}
+{% block content %}
+
+<div class="admin-banner">
+  <h2>Admin Audit Log</h2>
+  <p>Every privileged action, including the ones that were refused. Records are append only.</p>
+</div>
+
+<form method="get" class="filter-bar">
+  <select name="action" class="form-select form-select-sm">
+    <option value="">All actions</option>
+    {% for value, label in action_choices %}
+      <option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-sm btn-dark">Filter</button>
+  {% if action_filter %}
+    <a href="{% url 'admin_audit_log' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+  {% endif %}
+</form>
+
+<div class="table-panel">
+  <table class="table table-hover activity-table mb-0">
+    <thead>
+      <tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in page_obj %}
+      <tr>
+        <td class="activity-when">
+          {{ entry.timestamp|date:"d M, H:i" }}
+          <div class="activity-meta">{{ entry.timestamp|timesince }} ago</div>
+        </td>
+        <td>{{ entry.actor_username|default:"unknown" }}</td>
+        <td>
+          <span class="action-tag {% if entry.is_alert %}is-alert{% else %}is-strong{% endif %}">
+            {{ entry.get_action_display }}
+          </span>
+        </td>
+        <td>{{ entry.target_username|default:"—" }}</td>
+        <td>
+          {% if entry.detail %}<div>{{ entry.detail }}</div>{% endif %}
+          <div class="activity-meta">IP {{ entry.ip_address|default:"unknown" }}</div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-state">Nothing recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include 'includes/pagination.html' with page=page_obj %}
+
+{% endblock %}

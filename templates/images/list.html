@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Browse Images | SecureSnap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Browse Stock Images</h1>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-10">
+    <input type="text" name="q" value="{{ query }}" class="form-control"
+           placeholder="Search images...">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-dark w-100">Search</button>
+  </div>
+</form>
+
+{% if query %}
+  <p class="text-muted mb-3">
+    Showing <strong>{{ pexels_results|length }}</strong> results for
+    "<strong>{{ query }}</strong>". Click any image to view and purchase.
+  </p>
+{% endif %}
+
+{% if pexels_results %}
+  <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    {% for photo in pexels_results %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <img src="{{ photo.src.medium }}"
+               class="card-img-top"
+               alt="{{ photo.alt|default:'Stock photo' }}"
+               style="height:200px; object-fit:cover;">
+          <div class="card-body">
+            <h5 class="card-title h6 mb-2">{{ photo.alt|default:'Stock Photo' }}</h5>
+            <p class="card-text text-muted small">Photo by {{ photo.photographer }}</p>
+          </div>
+          <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="text-success fw-bold">₹{{ photo.price|floatformat:2 }}</span>
+            <a href="{% url 'import_pexels' photo.id %}" class="btn btn-sm btn-dark">
+              View &amp; Purchase
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <p class="fs-5">No results found. Try a different search term.</p>
+  </div>
+{% endif %}
+{% endblock %}

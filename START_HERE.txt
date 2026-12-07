@@ -1,0 +1,145 @@
+SecureSnap: security work, round 2
+==================================
+
+This build starts from the version you sent back, with your admin panel in it.
+Your work is intact. What was added is security hardening around it, plus the
+changes that were asked for. Details are in SECURITY.md (new section 9 covers
+the admin panel) and summarised further down this file.
+
+Two documents explain everything:
+
+  SecureSnap_Brief_Mapping.pdf   Short visual summary. Read this first.
+  SECURITY.md                    Full technical detail, threat model, evidence.
+
+
+READ THIS FIRST: YOU MUST RUN MIGRATIONS
+----------------------------------------
+This round changes the database: the activity table gained columns, a new admin
+audit table was added, and the Category table was removed. The app will error
+until you run:
+
+     python manage.py migrate
+
+Nothing else is needed. Your existing data is kept and updated in place.
+
+
+HOW TO RUN
+----------
+1. Create and activate a virtual environment:
+
+     python3 -m venv venv
+     source venv/bin/activate            (Windows: venv\Scripts\activate)
+
+2. Install dependencies:
+
+     pip install -r requirements.txt
+
+3. IMPORTANT: the .env file must be present in this folder.
+   It is included in this zip and already contains your database settings.
+   The app will not start without it, because passwords and keys are no
+   longer written inside settings.py (that was one of the security fixes).
+
+4. Run migrations and seed the sample images:
+
+     python manage.py migrate
+     python manage.py seed_images
+
+5. Start the server:
+
+     python manage.py runserver
+
+   Then open http://127.0.0.1:8000/
+
+6. You need a staff account to reach the admin panel. If you do not have one:
+
+     python manage.py createsuperuser
+
+   Then log in at http://127.0.0.1:8000/accounts/admin/login/
+
+
+THINGS THAT ARE DIFFERENT NOW
+-----------------------------
+- Image previews are watermarked. That is intentional. Once an image is
+  purchased, the buyer sees and downloads the clean original.
+
+- Logging out uses a button instead of a link. A link-based logout could be
+  triggered by any other website, which is a security flaw.
+
+- After 5 wrong passwords, the account is locked for 5 minutes. If you lock
+  yourself out while testing, wait 5 minutes or restart the server.
+
+- Security events are written to logs/security.log (logins, lockouts,
+  download attempts). The folder is created automatically.
+
+- The .env file holds all secrets now. If you ever put this project on GitHub,
+  do NOT commit .env. A .gitignore is included that already excludes it.
+
+
+ADMIN PANEL
+-----------
+Your admin panel is at /accounts/admin/login/ and the security work on it is
+written up in SECURITY.md section 9. The parts you will notice while using it:
+
+- The admin login locks out after 3 wrong attempts for 15 minutes, separately
+  from the customer login's 5. If you lock yourself out while testing, wait it
+  out or restart the server.
+
+- Every rejection at the admin login says "Invalid credentials", even when the
+  password was right but the account is not an admin. That is deliberate: a
+  different message there would confirm a working password to an attacker.
+
+- Deleting a user asks for your own admin password on a confirmation page.
+
+- Blocking a user now also signs them out everywhere immediately.
+
+- A blocked user who logs in with their correct password is told the account
+  was blocked, instead of "invalid username or password". Type a wrong password
+  for the same account and it goes back to the generic message, on purpose: the
+  reason is only revealed to someone who proved the account is theirs.
+
+- Deleting a user keeps their activity history. It shows in the log as the
+  username with "account deleted" underneath.
+
+- Admin accounts are not listed in the user table and cannot be blocked or
+  deleted from the panel, so admins cannot remove each other.
+
+- Admin accounts cannot browse, use the cart, or buy images. Typing those URLs
+  sends you back to the dashboard.
+
+- Run the tests any time with:  python manage.py test accounts
+
+
+CHANGES TO THE APP ITSELF
+-------------------------
+- Categories have been removed everywhere: the model, the filter dropdown on
+  the browse page, and the labels on the image and cart pages.
+
+- The colour theme is now the dark green palette. All of it comes from six
+  variables at the top of static/css/style.css, so changing those six values
+  changes the whole site.
+
+- The word "Cybersecurity" was removed from the footer.
+
+- Timestamps now show in local time (Asia/Kolkata) instead of UTC. They are
+  still stored in UTC, which is correct; only the display changed. If you need a
+  different zone, set TIME_ZONE in .env.
+
+- The activity log on the dashboard records more than logins now: failed
+  logins, registrations, purchases, downloads and denied downloads, each with
+  the IP address and browser. It can be filtered by action and by username, and
+  it pages when there is a lot of it.
+
+
+NOTE ON .env BEFORE YOU HOST THIS ANYWHERE
+------------------------------------------
+Two settings in .env are set for local use and must be reviewed before this
+runs on a real server:
+
+  TRUSTED_PROXY=False   Leave False unless something in front of the app (a
+                        reverse proxy, a tunnel) sets X-Forwarded-For itself.
+                        If you turn it on without such a proxy, anyone can
+                        forge that header and dodge the login lockout.
+
+  DEBUG=True            Must be False in production. Turning it off also
+                        switches on HTTPS redirection, HSTS and secure-only
+                        cookies automatically.

@@ -1,0 +1,554 @@
+/* ==========================================================================
+   SecureSnap theme
+   Six-step green ramp, darkest to lightest. Everything else is derived from
+   these, so the palette can be swapped in one place.
+   ========================================================================== */
+
+:root {
+  --ss-900: #051F20;
+  --ss-800: #0B2B26;
+  --ss-700: #163832;
+  --ss-600: #235347;
+  --ss-300: #8EB69B;
+  --ss-100: #DAF1DE;
+
+  /* Surfaces */
+  --ss-page: #eef7f1;
+  --ss-surface: #ffffff;
+  --ss-border: #cfe4d6;
+
+  /* Text */
+  --ss-ink: var(--ss-900);
+  --ss-ink-soft: #4b6b60;
+  --ss-ink-light: var(--ss-100);
+
+  /* Status colours, desaturated to sit alongside the greens */
+  --ss-danger: #9E3B37;
+  --ss-danger-soft: #f6e3e2;
+  --ss-warn: #9A6B24;
+  --ss-warn-soft: #f8ecd8;
+
+  --ss-radius: 12px;
+  --ss-shadow: 0 2px 10px rgba(5, 31, 32, 0.07);
+  --ss-shadow-lg: 0 10px 28px rgba(5, 31, 32, 0.16);
+}
+
+body {
+  background-color: var(--ss-page);
+  color: var(--ss-ink);
+}
+
+a {
+  color: var(--ss-600);
+}
+
+a:hover {
+  color: var(--ss-700);
+}
+
+.text-secondary,
+.text-muted {
+  color: var(--ss-ink-soft) !important;
+}
+
+.text-success {
+  color: var(--ss-600) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Navbar and footer
+   -------------------------------------------------------------------------- */
+
+.navbar.bg-dark,
+footer.bg-dark {
+  background-color: var(--ss-900) !important;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ss-700);
+}
+
+.navbar-brand {
+  letter-spacing: 1px;
+  font-size: 1.2rem;
+  color: var(--ss-100) !important;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: var(--ss-300);
+  transition: color 0.15s ease;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+  color: var(--ss-100);
+}
+
+.navbar .nav-link.text-light {
+  color: var(--ss-100) !important;
+}
+
+.navbar .btn-link {
+  color: var(--ss-300);
+  text-decoration: none;
+}
+
+.navbar .btn-link:hover {
+  color: var(--ss-100);
+}
+
+footer {
+  border-top: 1px solid var(--ss-700);
+  color: var(--ss-300) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+
+.card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ss-shadow-lg);
+}
+
+.card-img-top {
+  border-bottom: 1px solid var(--ss-border);
+  border-top-left-radius: calc(var(--ss-radius) - 1px);
+  border-top-right-radius: calc(var(--ss-radius) - 1px);
+}
+
+.card-footer {
+  background-color: #f6fbf8;
+  border-top: 1px solid var(--ss-border);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-dark,
+.btn-primary,
+.btn-success {
+  background-color: var(--ss-600);
+  border-color: var(--ss-600);
+  color: var(--ss-100);
+}
+
+.btn-dark:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.btn-dark:focus,
+.btn-primary:focus,
+.btn-success:focus {
+  background-color: var(--ss-700);
+  border-color: var(--ss-700);
+  color: #ffffff;
+}
+
+.btn-outline-dark,
+.btn-outline-secondary {
+  color: var(--ss-700);
+  border-color: var(--ss-300);
+}
+
+.btn-outline-dark:hover,
+.btn-outline-secondary:hover {
+  background-color: var(--ss-700);
+  border-color: var(--ss-700);
+  color: var(--ss-100);
+}
+
+.btn-danger {
+  background-color: var(--ss-danger);
+  border-color: var(--ss-danger);
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background-color: #83302d;
+  border-color: #83302d;
+}
+
+.btn-warning {
+  background-color: var(--ss-warn);
+  border-color: var(--ss-warn);
+  color: #ffffff;
+}
+
+.btn-warning:hover,
+.btn-warning:focus {
+  background-color: #80581d;
+  border-color: #80581d;
+  color: #ffffff;
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+
+.form-control,
+.form-select {
+  border-color: var(--ss-border);
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ss-300);
+  box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.35);
+}
+
+label,
+.form-label {
+  color: var(--ss-700);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Badges
+   -------------------------------------------------------------------------- */
+
+.badge {
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.badge.bg-success {
+  background-color: var(--ss-600) !important;
+}
+
+.badge.bg-secondary {
+  background-color: var(--ss-700) !important;
+}
+
+.badge.bg-danger {
+  background-color: var(--ss-danger) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--ss-warn) !important;
+  color: #ffffff !important;
+}
+
+.badge.bg-light {
+  background-color: var(--ss-100) !important;
+  color: var(--ss-800) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+.table {
+  --bs-table-bg: var(--ss-surface);
+  --bs-table-hover-bg: #f1f8f3;
+  --bs-table-color: var(--ss-ink);
+  border-color: var(--ss-border);
+}
+
+.table > thead th {
+  background-color: var(--ss-700);
+  color: var(--ss-100);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  border-bottom: none;
+}
+
+.table-panel {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius);
+  overflow: hidden;
+  box-shadow: var(--ss-shadow);
+}
+
+.table-panel .table {
+  margin-bottom: 0;
+}
+
+.table > tbody tr.table-danger {
+  --bs-table-bg: var(--ss-danger-soft);
+  --bs-table-color: var(--ss-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Alerts and notifications
+   -------------------------------------------------------------------------- */
+
+.toast-stack {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1080;
+  width: min(90vw, 30rem);
+  pointer-events: none;
+}
+
+.toast-stack .alert {
+  pointer-events: auto;
+  margin-bottom: 0.5rem;
+}
+
+.alert-info {
+  background-color: var(--ss-100);
+  border-color: var(--ss-300);
+  color: var(--ss-800);
+}
+
+.alert-warning {
+  background-color: var(--ss-warn-soft);
+  border-color: #e0c08a;
+  color: #6d4c19;
+}
+
+.alert-danger {
+  background-color: var(--ss-danger-soft);
+  border-color: #e2b3b1;
+  color: #7a2f2c;
+}
+
+/* Django renders password rules as a bare <ul>; pull it into the field. */
+.password-rules ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.password-rules li {
+  margin-bottom: 0.15rem;
+}
+
+/* --------------------------------------------------------------------------
+   Page furniture
+   -------------------------------------------------------------------------- */
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.page-heading h1,
+.page-heading h2 {
+  margin: 0;
+  color: var(--ss-900);
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ss-ink-soft);
+  margin-bottom: 0.75rem;
+}
+
+.auth-card {
+  max-width: 26rem;
+  margin: 3rem auto;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius);
+  box-shadow: var(--ss-shadow);
+  padding: 2rem;
+}
+
+.auth-card:hover {
+  transform: none;
+  box-shadow: var(--ss-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Admin panel
+   -------------------------------------------------------------------------- */
+
+.admin-banner {
+  background: linear-gradient(135deg, var(--ss-900) 0%, var(--ss-600) 100%);
+  color: var(--ss-100);
+  border-radius: var(--ss-radius);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ss-shadow);
+}
+
+.admin-banner h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.admin-banner p {
+  margin: 0.35rem 0 0;
+  color: var(--ss-300);
+  font-size: 0.92rem;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.75rem;
+}
+
+.stat {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-left: 4px solid var(--ss-600);
+  border-radius: var(--ss-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--ss-shadow);
+}
+
+.stat .value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ss-900);
+}
+
+.stat .label {
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--ss-ink-soft);
+  margin-top: 0.2rem;
+}
+
+.stat.is-alert {
+  border-left-color: var(--ss-danger);
+}
+
+.stat.is-alert .value {
+  color: var(--ss-danger);
+}
+
+.stat.is-muted {
+  border-left-color: var(--ss-300);
+}
+
+/* Activity feed */
+
+.activity-table td {
+  vertical-align: middle;
+}
+
+.activity-when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-ink-soft);
+  font-size: 0.85rem;
+}
+
+.activity-meta {
+  font-size: 0.8rem;
+  color: var(--ss-ink-soft);
+}
+
+.activity-agent {
+  display: inline-block;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.action-tag {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  background: var(--ss-100);
+  color: var(--ss-800);
+  border: 1px solid var(--ss-300);
+  white-space: nowrap;
+}
+
+.action-tag.is-alert {
+  background: var(--ss-danger-soft);
+  color: var(--ss-danger);
+  border-color: #e2b3b1;
+}
+
+.action-tag.is-strong {
+  background: var(--ss-600);
+  color: var(--ss-100);
+  border-color: var(--ss-600);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.filter-bar .form-select,
+.filter-bar .form-control {
+  max-width: 13rem;
+}
+
+.pagination .page-link {
+  color: var(--ss-600);
+  border-color: var(--ss-border);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--ss-600);
+  border-color: var(--ss-600);
+  color: var(--ss-100);
+}
+
+.pagination .page-item.disabled .page-link {
+  color: var(--ss-300);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--ss-ink-soft);
+}
+
+.danger-panel {
+  background: var(--ss-surface);
+  border: 1px solid #e2b3b1;
+  border-left: 4px solid var(--ss-danger);
+  border-radius: var(--ss-radius);
+  padding: 1.5rem;
+  box-shadow: var(--ss-shadow);
+}
+
+.danger-panel h3 {
+  color: var(--ss-danger);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.deleted-account {
+  font-style: italic;
+  color: var(--ss-ink-soft);
+}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Checkout | SecureSnap{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white text-center">
+        <strong>🔒 SecureSnap Payments</strong>
+      </div>
+      <div class="card-body">
+        <h5 class="mb-3 text-center">Order Summary</h5>
+        <ul class="list-group mb-4">
+          {% for item in items %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ item.image.title }}</span>
+              <span>₹{{ item.image.price|floatformat:2 }}</span>
+            </li>
+          {% endfor %}
+          <li class="list-group-item d-flex justify-content-between bg-light fw-bold">
+            <span>Total Amount</span>
+            <span class="text-success">₹{{ total|floatformat:2 }}</span>
+          </li>
+        </ul>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <h6 class="mb-3">Select Payment Method</h6>
+          <div class="list-group mb-4">
+            <label class="list-group-item d-flex align-items-center gap-2">
+              <input class="form-check-input m-0" type="radio" name="payment_method"
+                     value="upi" data-panel="panel-upi" checked>
+              <span>UPI</span>
+              <small class="text-muted ms-auto">GPay, PhonePe, Paytm</small>
+            </label>
+            <label class="list-group-item d-flex align-items-center gap-2">
+              <input class="form-check-input m-0" type="radio" name="payment_method"
+                     value="card" data-panel="panel-card">
+              <span>Credit / Debit Card</span>
+              <small class="text-muted ms-auto">Visa, Mastercard, RuPay</small>
+            </label>
+            <label class="list-group-item d-flex align-items-center gap-2">
+              <input class="form-check-input m-0" type="radio" name="payment_method"
+                     value="netbanking" data-panel="panel-netbanking">
+              <span>Net Banking</span>
+              <small class="text-muted ms-auto">All major banks</small>
+            </label>
+            <label class="list-group-item d-flex align-items-center gap-2">
+              <input class="form-check-input m-0" type="radio" name="payment_method"
+                     value="wallet" data-panel="panel-wallet">
+              <span>Wallet</span>
+              <small class="text-muted ms-auto">Paytm, Amazon Pay</small>
+            </label>
+          </div>
+
+          <div class="pay-panel" id="panel-upi" data-method="upi">
+            <h6 class="text-muted small text-uppercase mb-3">UPI Details</h6>
+            <div class="mb-3">
+              <label class="form-label">Your UPI ID</label>
+              <input type="text" name="upi_input" class="form-control"
+                     placeholder="yourname@bank" autocomplete="off">
+              <div class="form-text">Payable to <strong>{{ upi_id }}</strong></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Registered Mobile Number</label>
+              <input type="tel" name="upi_mobile" class="form-control"
+                     placeholder="98765 43210" inputmode="numeric" maxlength="15" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="pay-panel" id="panel-card" data-method="card">
+            <h6 class="text-muted small text-uppercase mb-3">Card Details</h6>
+            <div class="mb-3">
+              <label class="form-label">Card Number</label>
+              <input type="text" name="card_number" class="form-control"
+                     placeholder="1234 5678 9012 3456" inputmode="numeric"
+                     maxlength="19" autocomplete="off">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Name on Card</label>
+              <input type="text" name="card_name" class="form-control"
+                     placeholder="As printed on the card" autocomplete="off">
+            </div>
+            <div class="row">
+              <div class="col-6 mb-3">
+                <label class="form-label">Expiry</label>
+                <input type="text" name="card_expiry" class="form-control"
+                       placeholder="MM/YY" maxlength="5" autocomplete="off">
+              </div>
+              <div class="col-6 mb-3">
+                <label class="form-label">CVV</label>
+                <input type="password" name="card_cvv" class="form-control"
+                       placeholder="123" inputmode="numeric" maxlength="4" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="pay-panel" id="panel-netbanking" data-method="netbanking">
+            <h6 class="text-muted small text-uppercase mb-3">Net Banking Details</h6>
+            <div class="mb-3">
+              <label class="form-label">Select Bank</label>
+              <select name="bank" class="form-select">
+                <option value="">Choose your bank</option>
+                <option>State Bank of India</option>
+                <option>HDFC Bank</option>
+                <option>ICICI Bank</option>
+                <option>Axis Bank</option>
+                <option>Kotak Mahindra Bank</option>
+                <option>Federal Bank</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Account Holder Name</label>
+              <input type="text" name="bank_account_name" class="form-control"
+                     placeholder="As per bank records" autocomplete="off">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Net Banking User ID</label>
+              <input type="text" name="bank_user_id" class="form-control"
+                     placeholder="Your online banking login ID" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="pay-panel" id="panel-wallet" data-method="wallet">
+            <h6 class="text-muted small text-uppercase mb-3">Wallet Details</h6>
+            <div class="mb-3">
+              <label class="form-label">Select Wallet</label>
+              <select name="wallet" class="form-select">
+                <option value="">Choose your wallet</option>
+                <option>Paytm Wallet</option>
+                <option>Amazon Pay</option>
+                <option>PhonePe Wallet</option>
+                <option>Mobikwik</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Registered Mobile Number</label>
+              <input type="tel" name="wallet_mobile" class="form-control"
+                     placeholder="98765 43210" inputmode="numeric" maxlength="15" autocomplete="off">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg w-100">
+            Pay ₹{{ total|floatformat:2 }}
+          </button>
+        </form>
+
+        <p class="text-muted small text-center mt-3 mb-0">
+          Demo payment. No real transaction is processed and no card details are stored.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a href="{% url 'cart_view' %}" class="text-secondary small">&larr; Back to Cart</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

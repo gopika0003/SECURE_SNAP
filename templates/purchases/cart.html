@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart | SecureSnap{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Your Cart</h1>
+{% if items %}
+  <div class="list-group mb-4">
+    {% for item in items %}
+      <div class="list-group-item d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <img src="{% url 'image_preview' item.image.pk %}" alt="{{ item.image.title }}"
+               style="width:70px;height:50px;object-fit:cover;border-radius:4px;" class="me-3">
+          <div>
+            <div class="fw-semibold">{{ item.image.title }}</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center">
+          <span class="text-success fw-bold me-3">₹{{ item.image.price|floatformat:2 }}</span>
+          <form method="post" action="{% url 'remove_from_cart' item.image.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex justify-content-between align-items-center">
+    <h4 class="mb-0">Total: <span class="text-success">₹{{ total|floatformat:2 }}</span></h4>
+    <a href="{% url 'checkout' %}" class="btn btn-dark btn-lg">Proceed to Checkout</a>
+  </div>
+  <div class="mt-4">
+    <a href="{% url 'image_list' %}" class="text-secondary small">&larr; Continue Shopping</a>
+  </div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <p class="fs-5">Your cart is empty.</p>
+    <a href="{% url 'image_list' %}">Browse images</a>
+  </div>
+{% endif %}
+{% endblock %}

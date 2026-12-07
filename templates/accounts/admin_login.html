@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login | SecureSnap{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h2 class="h4 mb-1 text-center">🔑 Admin Login</h2>
+  <p class="text-center activity-meta mb-4">Staff access only. Attempts are logged.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label">{{ field.label }}</label>
+        <input type="{{ field.field.widget.input_type }}"
+               name="{{ field.html_name }}"
+               class="form-control"
+               autocomplete="{% if field.name == 'password' %}current-password{% else %}username{% endif %}">
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-dark w-100 mt-2">Log In</button>
+  </form>
+</div>
+{% endblock %}
